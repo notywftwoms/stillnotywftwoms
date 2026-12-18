@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>You will feel the wrath of my socks (Christmas Edition)</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css"></head><body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="hud">
+  <div id="left"><div id="count">🧦 0 / 5</div><div class="bar"><i id="stink"></i></div><small>Stink level</small><div class="bar"><i id="stam"></i></div><small>Sprint</small><div id="objt"></div></div>
+  <div id="msg"></div>
+  
+  <div id="bang">!</div>
+  <div id="lockhint">Click the screen to capture your mouse</div>
+  <canvas id="mini" width="150" height="150"></canvas>
+  <div id="lock"><div id="lkh">Strike on GREEN to unlock the door! (Space or click)</div><div id="lkb"><i id="lkz"></i><b id="lkm"></b></div><div id="lkt0"><i id="lkt"></i></div></div>
+  <div id="bagtag">🎁 Present mode: TQ can’t see you (slow!)</div>
+  <div id="hint">WASD move · Shift sprint (limited) · Mouse or ←/→ look · B morph into a present</div>
+</div>
+<div id="ov">
+  <div class="socks" aria-hidden="true"><i style="--l:6%;--d:0s;--t:11s">❄️</i><i style="--l:17%;--d:3s;--t:9s;--s:26px">🎄</i><i style="--l:30%;--d:6s;--t:12s;--s:44px">🎁</i><i style="--l:46%;--d:1s;--t:10s;--s:30px">🧦</i><i style="--l:60%;--d:4s;--t:13s;--s:40px">❄️</i><i style="--l:73%;--d:7s;--t:9s;--s:28px">⛄</i><i style="--l:86%;--d:2s;--t:11s;--s:36px">🎅</i><i style="--l:94%;--d:5s;--t:10s;--s:24px">❄️</i></div>
+  <h1 id="ttl"></h1>
+  <div id="xm">🎄 Christmas Edition 🎄</div>
+  <p id="sub"></p>
+  
+  <button id="go" class="btn"></button>
+  <button id="oquit" class="btn alt" style="display:none"></button>
+  <button id="tut" class="btn alt"></button>
+  <button id="ctl" class="btn alt"></button>
+  <div id="chs"><button id="c1" class="btn"></button><button id="c2" class="btn alt"></button><button id="cback" class="btn alt"></button></div>
+</div>
+<div id="tpad"><div id="look"></div><div id="joy"><div id="knob"></div></div><button class="tb" id="bspr">SPRINT</button><button class="tb" id="bbag">B</button><button class="tb" id="bpause">⏸</button></div>
+<div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>
+<div id="cap"></div>
+<button id="skip"></button>
+<div id="pause"><h2 id="ph"></h2><button id="pres" class="btn"></button><button id="ptut" class="btn alt"></button><button id="pctl" class="btn alt"></button><button id="pquit" class="btn alt"></button></div>
+<div id="tutm"><div class="card"><h2>How to play</h2>
+<p class="tlead">Just follow the <b>objectives</b>. Every level names its objective on the card before it starts, and the top-left of your screen always shows the current one.</p>
+<div class="tgrid">
+<section><h3>🕹️ Controls</h3><p><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move<br><kbd>Mouse</kbd> or <kbd>←</kbd><kbd>→</kbd> look around<br><kbd>Shift</kbd> sprint<br><kbd>B</kbd> present<br><kbd>A</kbd> / <kbd>D</kbd> steer the glider<br><kbd>Esc</kbd> pause</span><span class="tc">Left joystick: move (and steer the glider)<br>Drag on the right side: look around<br>SPRINT button (hold): sprint<br>B button: present<br>⏸ button: pause<br>Tap the screen to strike the lock</span></p></section>
+<section><h3>🎮 Controls mode</h3><p>The game picks <b>touch</b> or <b>keyboard &amp; mouse</b> automatically. On a touchscreen laptop it switches when you start using the other input. You can also choose in the menu (<b>Controls</b> button) or press <kbd>F2</kbd>.</p></section>
+<section><h3>🤢 TQ and the stink meter</h3><p>Standing near TQ fills the <b>stink meter</b>. If it fills, or he touches you, you lose. To get away: <b>sprint</b> (the bar drains, so use it wisely), break his line of sight, or press <kbd>B</kbd> to hide as a <b>present</b>. He can’t see a present unless he watches you morph. If you move while he’s near he gets suspicious: a <b>?</b>, then he walks over and stares at you, then a <b>!</b>, and then he charges. Stay still!</p></section>
+<section><h3>🔊 TQ detector</h3><p>There’s nothing on screen, so listen. The beeps get faster, louder and higher the closer TQ is.</p></section>
+</div>
+<button id="tclose" class="btn"></button></div></div>
+<div id="blk"><div id="blkt"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/graphics.js"></script>
+<script src="js/world.js"></script>
+<script src="js/gameplay.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/multiplayer.js"></script>
+<script src="js/main.js"></script>
+</body></html>
