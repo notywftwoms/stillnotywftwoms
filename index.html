@@ -7,38 +7,277 @@
 <link rel="stylesheet" href="css/styles.css"></head><body>
 <canvas id="c"></canvas>
 <div id="vig"></div>
+<div id="dbg" aria-live="off"></div>
 <div id="hud">
   <div id="left"><div id="count">🧦 0 / 5</div><div class="bar"><i id="stink"></i></div><small>Stink level</small><div class="bar"><i id="stam"></i></div><small>Sprint</small><div id="objt"></div></div>
   <div id="msg"></div>
-  
   <div id="bang">!</div>
   <div id="lockhint">Click the screen to capture your mouse</div>
   <canvas id="mini" width="150" height="150"></canvas>
   <div id="lock"><div id="lkh">Strike on GREEN to unlock the door! (Space or click)</div><div id="lkb"><i id="lkz"></i><b id="lkm"></b></div><div id="lkt0"><i id="lkt"></i></div></div>
   <div id="bagtag">🎁 Present mode: TQ can’t see you (slow!)</div>
-  <div id="hint">WASD move · Shift sprint (limited) · Mouse or ←/→ look · B morph into a present</div>
+  <div id="hint">WASD move · Shift sprint · Mouse or ←/→ look · B present · Esc pause</div>
 </div>
 <div id="ov">
   <div class="socks" aria-hidden="true"><i style="--l:6%;--d:0s;--t:11s">❄️</i><i style="--l:17%;--d:3s;--t:9s;--s:26px">🎄</i><i style="--l:30%;--d:6s;--t:12s;--s:44px">🎁</i><i style="--l:46%;--d:1s;--t:10s;--s:30px">🧦</i><i style="--l:60%;--d:4s;--t:13s;--s:40px">❄️</i><i style="--l:73%;--d:7s;--t:9s;--s:28px">⛄</i><i style="--l:86%;--d:2s;--t:11s;--s:36px">🎅</i><i style="--l:94%;--d:5s;--t:10s;--s:24px">❄️</i></div>
   <h1 id="ttl"></h1>
   <div id="xm">🎄 Christmas Edition 🎄</div>
   <p id="sub"></p>
-  
   <button id="go" class="btn"></button>
+  <button id="mpbtn">MULTIPLAYER</button>
   <button id="oquit" class="btn alt" style="display:none"></button>
   <button id="tut" class="btn alt"></button>
+  <button id="gfx" class="btn alt"></button>
   <button id="ctl" class="btn alt"></button>
   <div id="chs"><button id="c1" class="btn"></button><button id="c2" class="btn alt"></button><button id="cback" class="btn alt"></button></div>
+</div>
+
+<div id="mp">
+  <div class="mpcard">
+    <div class="mp-head">
+      <div class="mp-head-left">
+        <h2>ONLINE CO-OP</h2>
+        <p class="mp-lead">Up to <b>8 sock goblins</b> · HOST runs the shared world · PeerJS Cloud signaling.</p>
+      </div>
+      <button id="mpclose" type="button">CLOSE</button>
+    </div>
+    <div class="mp-body">
+      <div class="mp-col mp-left">
+        <div class="mp-sec-title">Room Setup</div>
+        <div class="mp-row">
+          <input id="mpname" maxlength="40" autocomplete="off" placeholder="Player name">
+          <input id="mproom" maxlength="12" autocomplete="off" placeholder="Room code (host can leave blank)">
+        </div>
+        <div class="mpactions">
+          <button id="mphost" type="button">CREATE ROOM</button>
+          <button id="mpjoin" type="button">JOIN ROOM</button>
+        </div>
+        <p id="mpstatus">Not connected.</p>
+        <p class="mp-foot">Syncs movement, disguise, stamina, stink, chapter/floor, collectibles & host enemies. Host is authoritative for snapshots. Press <b>F4</b> for Debug Mode.</p>
+      </div>
+      <div class="mp-col mp-right">
+        <details id="mpturnbox" open>
+          <summary>TURN / NAT Relay & Network Settings</summary>
+          <div class="mp-turn-grid">
+            <input id="mpturnurl" class="mp-span2" autocomplete="off" placeholder="Custom TURN URL(s), e.g. turn:host:3478 (blank = built-in)">
+            <input id="mpturnuser" autocomplete="off" placeholder="TURN username">
+            <input id="mpturnpass" type="password" autocomplete="off" placeholder="TURN password">
+            <label class="mp-span2"><input id="mpforcerelay" type="checkbox"> Force TURN relay only (strict NAT / verify TURN)</label>
+          </div>
+          <div class="mp-net-divider"></div>
+          <div class="mp-net-head">
+            <div>
+              <div class="mp-net-title">Compact Packet Format</div>
+              <div class="mp-net-sub">Binary frames (~90%+ smaller than JSON) for movement, world & ping ticks.</div>
+            </div>
+            <button id="net-format-toggle" class="gfx-toggle on" type="button">ON</button>
+          </div>
+          <div id="net-format-warn" class="net-warn" role="alert">
+            <span><strong>⚠ Legacy JSON:</strong> packets are <strong>5–15× larger</strong> and may lag.</span>
+            <div class="net-warn-actions">
+              <button id="net-warn-enable" class="gfx-mini-btn" type="button">Turn Back ON</button>
+            </div>
+          </div>
+          <div class="net-stats-grid">
+            <div class="net-stat"><b id="net-stat-ping">--</b><span>Ping (RTT)</span></div>
+            <div class="net-stat"><b id="net-stat-up">0.00 KB/s</b><span>Upload</span></div>
+            <div class="net-stat"><b id="net-stat-down">0.00 KB/s</b><span>Download</span></div>
+            <div class="net-stat"><b id="net-stat-save">--</b><span>Saved</span></div>
+            <div class="net-stat"><b id="net-stat-pkt">--</b><span>Last Packet</span></div>
+            <div class="net-stat"><b id="net-stat-fmt">BIN</b><span>Codec</span></div>
+          </div>
+          <div class="mp-net-foot">
+            <p class="net-note"><b>Binary (0xA4):</b> player 13 B · world 21 B · ping 6 B · minified control packets.</p>
+            <button id="net-reset-stats" class="gfx-mini-btn" type="button">Reset Stats</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
 </div>
 <div id="tpad"><div id="look"></div><div id="joy"><div id="knob"></div></div><button class="tb" id="bspr">SPRINT</button><button class="tb" id="bbag">B</button><button class="tb" id="bpause">⏸</button></div>
 <div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>
 <div id="cap"></div>
 <button id="skip"></button>
-<div id="pause"><h2 id="ph"></h2><button id="pres" class="btn"></button><button id="ptut" class="btn alt"></button><button id="pctl" class="btn alt"></button><button id="pquit" class="btn alt"></button></div>
+<div id="pause"><h2 id="ph"></h2><button id="pres" class="btn"></button><button id="pgfx" class="btn alt"></button><button id="ptut" class="btn alt"></button><button id="pctl" class="btn alt"></button><button id="pquit" class="btn alt"></button></div>
+
+<!-- Graphics Settings Modal -->
+<div id="gfxm"><div class="card">
+  <h2>Graphics Settings</h2>
+
+  <div class="gfx-row">
+    <div class="gfx-row-info">
+      <div class="gfx-row-title">Ray Tracing</div>
+      <div class="gfx-row-sub">Real-time screen-space reflections, contact shadows &amp; environment probe (F3)</div>
+    </div>
+    <button id="rt-toggle" class="gfx-toggle" type="button">OFF</button>
+  </div>
+
+  <div class="gfx-row">
+    <div class="gfx-row-info">
+      <div class="gfx-row-title">Debug Mode</div>
+      <div class="gfx-row-sub">Show FPS, position, ping, upload &amp; download KB/s overlay (F4)</div>
+    </div>
+    <button id="dbg-toggle" class="gfx-toggle" type="button">OFF</button>
+  </div>
+
+  <div class="gfx-tabs" role="tablist">
+    <button id="gtab-presets" class="gfx-tab active" type="button">Quality Presets</button>
+    <button id="gtab-adv" class="gfx-tab" type="button">Advanced Settings</button>
+  </div>
+
+  <!-- Quality Presets Panel -->
+  <div id="gpanel-presets">
+    <div class="gfx-presets">
+      <button id="gp-low" class="gfx-preset" type="button">
+        <b>Low</b>
+        <span>12 ray steps · 4 SSAO · 128px probe · 0.75x scale</span>
+      </button>
+      <button id="gp-medium" class="gfx-preset active" type="button">
+        <b>Medium</b>
+        <span>24 ray steps · 8 SSAO · 256px probe · 1.0x scale</span>
+      </button>
+      <button id="gp-max" class="gfx-preset" type="button">
+        <b>Max</b>
+        <span>44 ray steps · 16 SSAO · 512px probe · Full res</span>
+      </button>
+    </div>
+    <div id="gfx-preset-note" class="gfx-custom-note"></div>
+  </div>
+
+  <!-- Advanced Settings Panel -->
+  <div id="gpanel-adv" style="display:none">
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">Base Quality Preset</div>
+        <div class="gfx-row-sub">Load a preset into Advanced Settings, then customize any number</div>
+      </div>
+      <div class="gfx-adv-presets">
+        <button id="adv-gp-low" class="gfx-mini-btn" type="button">Low</button>
+        <button id="adv-gp-medium" class="gfx-mini-btn active" type="button">Medium</button>
+        <button id="adv-gp-max" class="gfx-mini-btn" type="button">Max</button>
+      </div>
+    </div>
+
+    <div class="gfx-row" id="pt-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">Path Tracing</div>
+        <div class="gfx-row-sub">Multi-bounce stochastic global illumination &amp; diffuse color bleeding</div>
+      </div>
+      <button id="pt-toggle" class="gfx-toggle" type="button">OFF</button>
+    </div>
+
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">Ray Marching Steps</div>
+        <div class="gfx-row-sub">Preset or custom sample count (unlimited)</div>
+      </div>
+      <div class="gfx-ctrl-pair">
+        <select id="adv-steps" class="gfx-select" aria-label="Ray Marching Steps Preset">
+          <option value="custom">Custom</option>
+          <option value="12">Low (12)</option>
+          <option value="24" selected>Medium (24)</option>
+          <option value="36">High (36)</option>
+          <option value="44">Max (44)</option>
+        </select>
+        <input id="adv-steps-num" class="gfx-input gfx-num-sm" type="number" min="1" step="1" value="24" aria-label="Ray Marching Steps Number">
+      </div>
+    </div>
+
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">SSAO Contact Shadows</div>
+        <div class="gfx-row-sub">Preset or custom occlusion samples (unlimited)</div>
+      </div>
+      <div class="gfx-ctrl-pair">
+        <select id="adv-ssao" class="gfx-select" aria-label="SSAO Contact Shadows Preset">
+          <option value="custom">Custom</option>
+          <option value="0">Off (0)</option>
+          <option value="4">Low (4)</option>
+          <option value="8" selected>Medium (8)</option>
+          <option value="16">Max (16)</option>
+        </select>
+        <input id="adv-ssao-num" class="gfx-input gfx-num-sm" type="number" min="0" step="1" value="8" aria-label="SSAO Contact Shadows Number">
+      </div>
+    </div>
+
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">Reflection Probe Resolution</div>
+        <div class="gfx-row-sub">Preset or custom CubeCamera size in px (unlimited)</div>
+      </div>
+      <div class="gfx-ctrl-pair">
+        <select id="adv-probe" class="gfx-select" aria-label="Reflection Probe Preset">
+          <option value="custom">Custom</option>
+          <option value="128">Low (128)</option>
+          <option value="256" selected>Medium (256)</option>
+          <option value="512">Max (512)</option>
+        </select>
+        <input id="adv-probe-num" class="gfx-input gfx-num-sm" type="number" min="1" step="16" value="256" aria-label="Reflection Probe Number">
+      </div>
+    </div>
+
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">Shadow Map Quality</div>
+        <div class="gfx-row-sub">Preset or custom shadow map size in px (unlimited, 0 = off)</div>
+      </div>
+      <div class="gfx-ctrl-pair">
+        <select id="adv-shadow" class="gfx-select" aria-label="Shadow Map Quality Preset">
+          <option value="custom">Custom</option>
+          <option value="0">Off (0)</option>
+          <option value="512">Low (512)</option>
+          <option value="1024" selected>Medium (1024)</option>
+          <option value="2048">Max (2048)</option>
+        </select>
+        <input id="adv-shadow-num" class="gfx-input gfx-num-sm" type="number" min="0" step="64" value="1024" aria-label="Shadow Map Quality Number">
+      </div>
+    </div>
+
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">HDR Bloom</div>
+        <div class="gfx-row-sub">Glow scattering around bright lamps &amp; lasers</div>
+      </div>
+      <button id="adv-bloom" class="gfx-toggle on" type="button">ON</button>
+    </div>
+
+    <div class="gfx-row">
+      <div class="gfx-row-info">
+        <div class="gfx-row-title">Render Resolution Scale</div>
+        <div class="gfx-row-sub">Preset or custom pixel scale (unlimited)</div>
+      </div>
+      <div class="gfx-ctrl-pair">
+        <select id="adv-scale" class="gfx-select" aria-label="Render Resolution Scale Preset">
+          <option value="custom">Custom</option>
+          <option value="0.75">Low (0.75x)</option>
+          <option value="1" selected>Medium (1.0x)</option>
+          <option value="1.25">Max (1.25x)</option>
+        </select>
+        <input id="adv-scale-num" class="gfx-input gfx-num-sm" type="number" min="0.05" step="0.05" value="1" aria-label="Render Resolution Scale Number">
+      </div>
+    </div>
+  </div>
+
+  <!-- Frame Limiter Input Box -->
+  <div class="gfx-row">
+    <div class="gfx-row-info">
+      <div class="gfx-row-title">Frame Limiter (FPS)</div>
+      <div class="gfx-row-sub">Max frames per second (0 or blank = Unlimited)</div>
+    </div>
+    <div class="gfx-fps-wrap">
+      <span id="fps-live" class="gfx-fps-live">-- FPS</span>
+      <input id="fps-limit" class="gfx-input" type="number" min="0" step="1" placeholder="Unlimited" aria-label="Frame Limiter FPS">
+    </div>
+  </div>
+
+  <button id="gclose" class="btn close-btn" type="button"></button>
+</div></div>
+
 <div id="tutm"><div class="card"><h2>How to play</h2>
 <p class="tlead">Just follow the <b>objectives</b>. Every level names its objective on the card before it starts, and the top-left of your screen always shows the current one.</p>
 <div class="tgrid">
-<section><h3>🕹️ Controls</h3><p><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move<br><kbd>Mouse</kbd> or <kbd>←</kbd><kbd>→</kbd> look around<br><kbd>Shift</kbd> sprint<br><kbd>B</kbd> present<br><kbd>A</kbd> / <kbd>D</kbd> steer the glider<br><kbd>Esc</kbd> pause</span><span class="tc">Left joystick: move (and steer the glider)<br>Drag on the right side: look around<br>SPRINT button (hold): sprint<br>B button: present<br>⏸ button: pause<br>Tap the screen to strike the lock</span></p></section>
+<section><h3>🕹️ Controls</h3><p><span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move<br><kbd>Mouse</kbd> or <kbd>←</kbd><kbd>→</kbd> look around<br><kbd>Shift</kbd> sprint<br><kbd>B</kbd> present<br><kbd>A</kbd> / <kbd>D</kbd> steer the glider<br><kbd>F3</kbd> toggle Ray Tracing · <kbd>F4</kbd> Debug Mode · <kbd>Esc</kbd> pause</span><span class="tc">Left joystick: move (and steer the glider)<br>Drag on the right side: look around<br>SPRINT button (hold): sprint<br>B button: present<br>⏸ button: pause<br>Tap the screen to strike the lock</span></p></section>
 <section><h3>🎮 Controls mode</h3><p>The game picks <b>touch</b> or <b>keyboard &amp; mouse</b> automatically. On a touchscreen laptop it switches when you start using the other input. You can also choose in the menu (<b>Controls</b> button) or press <kbd>F2</kbd>.</p></section>
 <section><h3>🤢 TQ and the stink meter</h3><p>Standing near TQ fills the <b>stink meter</b>. If it fills, or he touches you, you lose. To get away: <b>sprint</b> (the bar drains, so use it wisely), break his line of sight, or press <kbd>B</kbd> to hide as a <b>present</b>. He can’t see a present unless he watches you morph. If you move while he’s near he gets suspicious: a <b>?</b>, then he walks over and stares at you, then a <b>!</b>, and then he charges. Stay still!</p></section>
 <section><h3>🔊 TQ detector</h3><p>There’s nothing on screen, so listen. The beeps get faster, louder and higher the closer TQ is.</p></section>
@@ -46,7 +285,7 @@
 <button id="tclose" class="btn"></button></div></div>
 <div id="blk"><div id="blkt"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/graphics.js"></script>
 <script src="js/world.js"></script>
@@ -54,4 +293,5 @@
 <script src="js/controls.js"></script>
 <script src="js/multiplayer.js"></script>
 <script src="js/main.js"></script>
+
 </body></html>
