@@ -1,12 +1,14 @@
 const $=id=>document.getElementById(id);
 // ---------- shared text: every phrase that repeats lives here once ----------
-const UI={play:'PLAY',retry:'Retry',quit:'Quit',back:'Back',resume:'Resume',tutorial:'Tutorial',controls:'Controls',paused:'Paused',skip:'Skip \u25b6\u25b6',objective:'OBJECTIVE',chapter:'Chapter',endOf:'End of Chapter',title:'You will feel the wrath of my socks'};
+const XM={o:[],h:[],m:[]};
+document.getElementById('splash').onclick=function(){this.style.display='none'};
+const UI={graphics:'Graphics',play:'PLAY',retry:'Retry',quit:'Quit',back:'Back',resume:'Resume',tutorial:'Tutorial',controls:'Controls',paused:'Paused',skip:'Skip \u25b6\u25b6',objective:'OBJECTIVE',chapter:'Chapter',endOf:'End of Chapter',title:'You will feel the wrath of my socks'};
 const PH={orange:' Stay out of the orange circle, and save some sprint!',bag:w=>' Hide as a present when '+w+' gets close, and stay still!',home:'Home sweet home. Finally, safe.',tbc:'To be continued\u2026',steps:'You hear footsteps\u2026'};
 const chN=n=>UI.chapter+' '+n;
 const objCard=t=>'<span class="obj">'+UI.objective+': '+t+'</span>';
 (function(){const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('go',UI.play);set('oquit',UI.quit);set('pquit',UI.quit);set('tut',UI.tutorial);set('ptut',UI.tutorial);set('ctl',UI.controls);set('pctl',UI.controls);
-  set('pres',UI.resume);set('tclose',UI.back);set('cback',UI.back);set('skip',UI.skip);set('ph',UI.paused);set('c1',chN(1));set('c2',chN(2));set('ttl',UI.title)})();
+  set('pres',UI.resume);set('gfxb',UI.graphics);set('pgfx',UI.graphics);set('gclose',UI.back);set('tclose',UI.back);set('cback',UI.back);set('skip',UI.skip);set('ph',UI.paused);set('c1',chN(1));set('c2',chN(2));set('c3',chN(3));set('ttl',UI.title)})();
 // ---------- adaptive controls: detect the device, then pick touch or keyboard & mouse ----------
 const mm=q=>{try{return !!(window.matchMedia&&window.matchMedia(q).matches)}catch(e){return false}};
 function detectDevice(){
@@ -66,9 +68,16 @@ let ac;function beep(f,d=.15,t='square',v=.05){try{ac=ac||new (window.AudioConte
 // ---------- scene ----------
 const ren=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));ren.setSize(innerWidth,innerHeight);
+// ---------- graphics: presets + saved settings ----------
+const GFX_P={ultra:{scale:.6,shadow:0,blob:false,refl:0,post:0,tone:false,snow:.25,decor:.4,lights:3},low:{scale:.8,shadow:0,blob:true,refl:0,post:0,tone:false,snow:.6,decor:.7,lights:4},
+  medium:{scale:1,shadow:2,blob:false,refl:0,post:1,tone:false,snow:1,decor:1,lights:5},high:{scale:1,shadow:3,blob:false,refl:1,post:2,tone:true,snow:1,decor:1,lights:8}};
+function loadGfx(){let o={};try{o=JSON.parse(localStorage.getItem('wrath.gfx')||'{}')}catch(e){}
+  const pre=o.preset==='custom'||GFX_P[o.preset]?o.preset:(isTouch?'low':'medium'),g=Object.assign({dyn:true,fps:false},GFX_P[pre==='custom'?'medium':pre],pre==='custom'?o:{});g.preset=pre;return g}
+const GFX=loadGfx();let gfxSun=null,gfxSpot=null,gfxRT=null,gfxRcam=null,gfxFloorMesh=null,gfxPost=null,gfxPostRT=null,gfxPostScene=null,gfxPostCam=null,gfxDyn=1,gfxFrame=0,gfxMode=-1;
+const gfxFloorU={uRefl:{value:null},uRes:{value:new THREE.Vector2(1,1)},uK:{value:.55}};
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x120a1a);scene.fog=new THREE.FogExp2(0x120a1a,.065);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);cam.rotation.order='YXZ';
-addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();gfxResize()});
 
 function tex(w,draw,rep){const c=document.createElement('canvas');c.width=c.height=w;draw(c.getContext('2d'),w);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);return t}
 const wallT=tex(128,(g,w)=>{g.fillStyle='#3b1f4f';g.fillRect(0,0,w,w);g.strokeStyle='#c9a24a';g.lineWidth=2;g.beginPath();g.moveTo(w/2,10);g.lineTo(w-10,w/2);g.lineTo(w/2,w-20);g.lineTo(10,w/2);g.closePath();g.stroke();g.fillStyle='#24122f';g.fillRect(0,w-14,w,14)},[1,1]);

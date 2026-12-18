@@ -5,6 +5,7 @@
 <title>You will feel the wrath of my socks (Christmas Edition)</title>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css"></head><body>
+<div id="splash"><div><svg viewBox="0 0 160 112" width="150" height="105" aria-hidden="true"><rect x="12" y="62" width="136" height="42" rx="9" fill="#2b2d33" stroke="#fff" stroke-width="2.5"/><rect x="26" y="74" width="54" height="6" rx="3" fill="#585d66"/><rect x="26" y="86" width="54" height="6" rx="3" fill="#585d66"/><rect x="94" y="76" width="14" height="12" rx="2" fill="#585d66"/><circle cx="127" cy="83" r="9" fill="#d8202a" stroke="#fff" stroke-width="2"/><path d="M58 14H92V42H134Q146 42 146 52Q146 62 134 62H66Q58 62 58 54Z" fill="#f6f6f6" stroke="#9aa0aa" stroke-width="2"/><rect x="58" y="14" width="34" height="9" fill="#d8202a"/><rect x="58" y="30" width="34" height="5" fill="#d8202a"/><ellipse cx="136" cy="52" rx="8" ry="7" fill="#2a6ad8"/><path d="M58 54Q58 62 66 62" fill="#d8202a" opacity=".0"/></svg><span>DyGames Corp.<sup>™</sup></span><em>proudly presents</em></div></div>
 <canvas id="c"></canvas>
 <div id="vig"></div>
 <div id="hud">
@@ -28,13 +29,43 @@
   <button id="oquit" class="btn alt" style="display:none"></button>
   <button id="tut" class="btn alt"></button>
   <button id="ctl" class="btn alt"></button>
-  <div id="chs"><button id="c1" class="btn"></button><button id="c2" class="btn alt"></button><button id="cback" class="btn alt"></button></div>
+  <button id="gfxb" class="btn alt"></button>
+  <div id="chs"><button id="c1" class="btn"></button><button id="c2" class="btn alt"></button><button id="c3" class="btn alt"></button><button id="cbun" class="btn">🎁 Christmas Bundle</button><button id="crst" style="display:none">Reset Bundle Access</button><button id="cback" class="btn alt"></button></div>
 </div>
 <div id="tpad"><div id="look"></div><div id="joy"><div id="knob"></div></div><button class="tb" id="bspr">SPRINT</button><button class="tb" id="bbag">B</button><button class="tb" id="bpause">⏸</button></div>
 <div class="lb" id="lbt"></div><div class="lb" id="lbb"></div>
 <div id="cap"></div>
 <button id="skip"></button>
-<div id="pause"><h2 id="ph"></h2><button id="pres" class="btn"></button><button id="ptut" class="btn alt"></button><button id="pctl" class="btn alt"></button><button id="pquit" class="btn alt"></button></div>
+<div id="pause"><h2 id="ph"></h2><button id="pres" class="btn"></button><button id="ptut" class="btn alt"></button><button id="pctl" class="btn alt"></button><button id="pgfx" class="btn alt"></button><button id="pquit" class="btn alt"></button></div>
+<div id="resetm" style="display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff;text-align:center;padding:20px">
+<h2 style="margin:0;color:#ffd24a;font-family:'Mountains of Christmas','Brush Script MT',cursive;font-size:34px">Reset Bundle Access?</h2>
+<p style="max-width:340px;margin:0;opacity:.9">This removes the Christmas Bundle from this device, and you will need a new code to play it again. If you reset by accident, contact the developer.</p>
+<div style="display:flex;gap:10px"><button id="resetyes" class="btn">Yes, reset</button><button id="resetno" class="btn alt">Cancel</button></div></div>
+<div id="sled" style="display:none"><i id="sledhood"></i><div id="gasb"><b id="gasf"></b></div><span id="gast"></span></div>
+<div id="btimer" style="display:none"></div>
+<div id="codem" style="display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff;text-align:center;padding:20px">
+<h2 style="margin:0;font-family:'Mountains of Christmas','Brush Script MT',cursive;font-size:38px;color:#ffd24a">🎁 YWFTWOMS++</h2>
+<p style="max-width:340px;margin:0;opacity:.85">Enter your access code to unlock the Christmas Bundle.</p>
+<input id="codein" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" style="font-size:22px;padding:10px 14px;border-radius:10px;border:2px solid #ffd24a;background:#14220f;color:#fff;text-align:center;letter-spacing:2px;width:min(300px,80vw)">
+<div id="codemsg" style="min-height:1.3em;color:#ff8a8a"></div>
+<div style="display:flex;gap:10px"><button id="codeok" class="btn">Unlock</button><button id="codeno" class="btn alt">Cancel</button></div></div>
+<div id="gfxm"><div class="card"><h2>Graphics</h2>
+<div class="gpre"><button class="btn alt" data-p="ultra">Ultra low</button><button class="btn alt" data-p="low">Low</button><button class="btn alt" data-p="medium">Medium</button><button class="btn alt" data-p="high">High</button><button class="btn alt" data-p="custom">Advanced</button></div>
+<p id="ghint"></p>
+<details id="gadv"><summary>Advanced graphics settings</summary>
+<label>Render scale <input type="range" id="g_scale" min="50" max="125" step="5"><b id="g_scale_v"></b></label>
+<label>Shadows <select id="g_shadow"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High (soft)</option></select></label>
+<label><input type="checkbox" id="g_blob"> Soft blob shadows under characters (when real shadows are off)</label>
+<label>Live floor reflections <select id="g_refl"><option value="0">Off</option><option value="1">On (half resolution)</option><option value="2">High quality</option></select></label>
+<label>Shader effects <select id="g_post"><option value="0">Off</option><option value="1">Basic (grading, vignette, grain)</option><option value="2">Cinematic (adds glow)</option></select></label>
+<label><input type="checkbox" id="g_tone"> Cinematic lighting (tone mapping)</label>
+<label>Snow <select id="g_snow"><option value="0">Off</option><option value="0.25">Light</option><option value="0.6">Medium</option><option value="1">Full</option></select></label>
+<label>Decorations <select id="g_decor"><option value="0">Off</option><option value="0.4">Few</option><option value="0.7">Some</option><option value="1">All</option></select> <small>next level</small></label>
+<label>Lights per level <select id="g_lights"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="8">8</option></select> <small>next level</small></label>
+<label><input type="checkbox" id="g_dyn"> Automatic resolution (keeps the frame rate up)</label>
+<label><input type="checkbox" id="g_fps"> Show FPS</label>
+</details><button id="gclose" class="btn">Back</button></div></div>
+<div id="fps" style="display:none"></div>
 <div id="tutm"><div class="card"><h2>How to play</h2>
 <p class="tlead">Just follow the <b>objectives</b>. Every level names its objective on the card before it starts, and the top-left of your screen always shows the current one.</p>
 <div class="tgrid">
@@ -48,10 +79,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/core.js"></script>
-<script src="js/graphics.js"></script>
 <script src="js/world.js"></script>
 <script src="js/gameplay.js"></script>
 <script src="js/controls.js"></script>
-<script src="js/multiplayer.js"></script>
+<script src="js/graphics.js"></script>
 <script src="js/main.js"></script>
 </body></html>
